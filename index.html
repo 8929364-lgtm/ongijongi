@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>옹기종기 - 모임은 한곳에서, 일정부터 정산까지</title>
+  <style>
+    :root {
+      --primary: #2d6a4f;
+      --primary-light: #40916c;
+      --mint-bg: #eef7f2;
+      --mint-soft: #d8f3dc;
+      --amber-bg: #fff8e7;
+      --amber-border: #f3d18d;
+      --text: #1f2933;
+      --muted: #5f6c7b;
+      --border: #dce5df;
+      --white: #ffffff;
+      --danger: #d64545;
+      --shadow: 0 4px 16px rgba(45, 106, 79, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: #f5f9f6;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand-text h1 { font-size: 18px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .brand-text span { font-size: 11px; color: var(--muted); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .role-toggle {
+      display: flex;
+      background: var(--mint-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .role-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .role-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Desktop Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--white);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--mint-soft);
+      color: var(--primary);
+    }
+
+    /* Cards & Utilities */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--mint-soft); color: var(--primary); }
+    .badge-amber { background: var(--amber-bg); color: #8a5a00; border: 1px solid var(--amber-border); }
+    .badge-gray { background: #edf2f7; color: #4a5568; }
+    .badge-red { background: #fdeaea; color: var(--danger); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    input[type="text"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(64, 145, 108, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #23533e; }
+    .btn-soft { background: var(--mint-soft); color: var(--primary); }
+    .btn-soft:hover { background: #c5ebd0; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--mint-bg); }
+    .btn-danger { background: #fdeaea; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .hero {
+      background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      margin-bottom: 16px;
+    }
+    .hero h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .hero p { font-size: 14px; opacity: 0.92; margin-bottom: 16px; }
+
+    /* Schedule Table */
+    .schedule-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    table.schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .schedule-table th, .schedule-table td {
+      border: 1px solid var(--border);
+      padding: 10px 6px;
+    }
+    .schedule-table th {
+      background: var(--mint-bg);
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .slot-cell {
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+    .slot-cell:hover { filter: brightness(0.95); }
+    .slot-count-0 { background: #ffffff; color: #a0aec0; }
+    .slot-count-1 { background: #e9f5ee; color: #2d6a4f; }
+    .slot-count-2 { background: #c7e9d4; color: #1b4332; }
+    .slot-count-3 { background: #95d5b2; color: #1b4332; font-weight: 700; }
+    .slot-count-4 { background: #52b788; color: #fff; font-weight: 800; }
+    .slot-selected {
+      outline: 2.5px solid #1b4332;
+      outline-offset: -2.5px;
+    }
+
+    /* Checklist & Rounds */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .list-item.done { background: #f8fbf9; color: var(--muted); }
+    .list-item.done .item-text { text-decoration: line-through; }
+
+    .round-card {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .summary-box {
+      background: var(--mint-bg);
+      border: 1px solid #b7e4c7;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #c8dfd0;
+      font-size: 14px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1f2933;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transition: 0.25s;
+      z-index: 100;
+      pointer-events: none;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .invite-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--mint-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .invite-bar input {
+      margin: 0;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .muted-small { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" onclick="switchTab('home')">
+      <div class="brand-logo">옹</div>
+      <div class="brand-text">
+        <h1>옹기종기</h1>
+        <span>모임은 한곳에서, 일정부터 정산까지</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="currentUserSelect" onchange="changeCurrentUser(this.value)" style="width:auto; margin:0; padding:6px 10px; font-size:12px;" title="현재 접속자 선택"></select>
+      <div class="role-toggle">
+        <button class="role-btn active" id="roleHostBtn" onclick="setRole('host')">모임장 뷰</button>
+        <button class="role-btn" id="roleGuestBtn" onclick="setRole('guest')">참여자 뷰</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">1. 홈 / 모임 생성</button>
+    <button class="tab-btn" data-tab="schedule" onclick="switchTab('schedule')">2. 일정 조율</button>
+    <button class="tab-btn" data-tab="notice" onclick="switchTab('notice')">3. 모임 정보 / 공지</button>
+    <button class="tab-btn" data-tab="settlement" onclick="switchTab('settlement')">4. 비용 정산</button>
+  </div>
+
+  <!-- 1. 홈 / 모임 생성 -->
+  <section id="tab-home" class="section active">
+    <div class="hero">
+      <h2 id="heroMeetingTitle">연말 친구들 모임</h2>
+      <p id="heroMeetingDesc">회원가입 없이 링크 하나로 일정 조율부터 차수별 정산까지 한 번에 끝내요.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" style="background:#fff; color:var(--primary);" onclick="switchTab('schedule')">일정 조율 바로가기</button>
+        <button class="btn" style="background:rgba(255,255,255,0.2); color:#fff;" onclick="switchTab('settlement')">비용 정산 바로가기</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">새 모임 만들기 <span class="badge badge-green">노로그인</span></div>
+        <div class="card-sub">모임명, 후보 날짜, 방장 닉네임만 입력하면 고유 초대 링크가 즉시 발급됩니다.</div>
+        <label for="newMeetingTitle">모임명</label>
+        <input type="text" id="newMeetingTitle" placeholder="예: 대학 동기 송년회" />
+        <label for="newMeetingDesc">모임 설명</label>
+        <input type="text" id="newMeetingDesc" placeholder="예: 강남역 근처에서 편하게 봐요!" />
+        <label for="newHostName">방장(모임장) 닉네임</label>
+        <input type="text" id="newHostName" placeholder="예: 민수" />
+        <label for="newCandidateDates">후보 날짜 (쉼표로 구분)</label>
+        <input type="text" id="newCandidateDates" placeholder="예: 12/26(토), 12/27(일), 12/28(월)" />
+        <button class="btn btn-primary btn-block" onclick="createNewMeeting()">모임 생성 & 초대 링크 발급</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">초대 링크 공유 & 참여자</div>
+        <div class="card-sub">아래 링크를 친구들에게 공유하면 별도 회원가입 없이 닉네임만으로 참여할 수 있습니다.</div>
+        <div class="invite-bar">
+          <input type="text" id="inviteLinkInput" readonly />
+          <button class="btn btn-primary btn-sm" onclick="copyInviteLink()">링크 복사</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+        <div class="card-title" style="font-size:15px;">현재 참여 멤버 <span class="badge badge-gray" id="memberCountBadge">0명</span></div>
+        <div class="member-chips" id="homeMemberList"></div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <input type="text" id="joinNicknameInput" placeholder="새 참여자 닉네임 입력" style="margin:0;" />
+          <button class="btn btn-soft" onclick="addParticipant()">참여</button>
+        </div>
+        <p class="muted-small" style="margin-top:8px;">* 더미 데이터 초기화가 필요하면 우측 하단 버튼을 누르세요.</p>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="resetDemoData()">예시 데이터로 초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 일정 조율 -->
+  <section id="tab-schedule" class="section">
+    <div class="card">
+      <div class="card-title">
+        공유 캘린더 일정 선택
+        <span class="badge badge-green" id="scheduleStatusBadge">조율 중</span>
+      </div>
+      <div class="card-sub">
+        현재 선택자: <strong id="activeUserLabel">민수</strong> · 가능한 날짜와 시간 칸을 클릭해 복수 선택하세요. (색이 진할수록 가능한 인원이 많습니다.)
+      </div>
+
+      <div class="schedule-wrap">
+        <table class="schedule-table" id="scheduleTable"></table>
+      </div>
+
+      <div id="slotDetailBox" class="summary-box" style="display:none;"></div>
+
+      <div id="hostConfirmPanel" class="card" style="background:var(--mint-bg); margin:0; box-shadow:none;">
+        <div class="card-title" style="font-size:15px;">최종 일정 확정 <span class="badge badge-amber">방장 권한</span></div>
+        <div class="grid-2">
+          <div>
+            <label for="confirmedDateTime">확정 일시</label>
+            <input type="text" id="confirmedDateTime" placeholder="예: 12/26(토) 저녁(18:00)" />
+          </div>
+          <div>
+            <label for="confirmedPlace">확정 장소</label>
+            <input type="text" id="confirmedPlace" placeholder="예: 강남역 10번 출구 근처" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="confirmSchedule()">최종 일정 확정</button>
+          <button class="btn btn-soft" onclick="copyScheduleSummary()">확정 일정 공유 텍스트 복사</button>
+        </div>
+      </div>
+
+      <div id="guestConfirmedPanel" class="summary-box" style="display:none; margin-top:12px;">
+        <strong>최종 확정된 모임 일정</strong>
+        <p id="guestConfirmedText" style="margin-top:4px; font-size:14px;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 모임 정보 / 공지 -->
+  <section id="tab-notice" class="section">
+    <div class="card">
+      <div class="card-title">확정 모임 요약</div>
+      <div class="summary-box" id="noticeSummaryBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">준비물 및 공지사항 체크리스트</div>
+      <div class="card-sub">모임 전 챙겨야 할 준비물과 공지를 함께 확인하고 체크하세요.</div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="newChecklistInput" placeholder="예: 신분증 지참, 생일 케이크 픽업" style="margin:0;" />
+        <button class="btn btn-primary" onclick="addChecklistItem()">추가</button>
+      </div>
+      <div id="checklistContainer"></div>
+    </div>
+  </section>
+
+  <!-- 4. 비용 정산 -->
+  <section id="tab-settlement" class="section">
+    <div class="card">
+      <div class="card-title">
+        차수별 지출 등록 (1차 · 2차 · 3차 ...)
+        <span class="badge badge-green">확정 참석자 명단 자동 연동</span>
+      </div>
+      <div class="card-sub">차수별로 실제 참석자를 자유롭게 변경할 수 있고, 전체 1/N 균등 정산 및 최소 송금 내역이 자동 계산됩니다.</div>
+
+      <div id="addRoundBox" style="background:var(--mint-bg); padding:14px; border-radius:12px; margin-bottom:16px;">
+        <div class="grid-2">
+          <div>
+            <label for="roundTitle">차수 / 항목명</label>
+            <input type="text" id="roundTitle" placeholder="예: 3차 노래방" />
+          </div>
+          <div>
+            <label for="roundAmount">총 금액 (원)</label>
+            <input type="number" id="roundAmount" placeholder="예: 32000" min="0" />
+          </div>
+        </div>
+        <label for="roundPayer">결제자 (낸 사람)</label>
+        <select id="roundPayer"></select>
+        <button class="btn btn-primary btn-sm" onclick="addRound()">+ 차수 추가</button>
+      </div>
+
+      <div id="roundsContainer"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">개인별 통합 부담액</div>
+        <div class="card-sub">모든 차수를 합산한 1/N 정산 결과입니다.</div>
+        <div id="personSummaryContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">최소 송금 자동 계산 & 완료 체크</div>
+        <div class="card-sub">송금 횟수를 최소화한 이체 안내입니다. 입금 확인 후 체크하세요.</div>
+        <div id="transfersContainer"></div>
+        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="copySettlementSummary()">정산 결과 요약 텍스트 복사</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast">복사되었습니다!</div>
+
+<script>
+  const STORAGE_KEY = 'ongijongi_mvp_v1';
+  const TIME_SLOTS = ['오후 (14:00)', '저녁 (18:00)', '밤 (21:00)'];
+
+  function getDefaultState() {
+    return {
+      role: 'host',
+      currentUser: '민수',
+      meeting: {
+        id: 'ogi-2026-end',
+        title: '연말 친구들 모임',
+        desc: '회원가입 없이 링크 하나로 일정 조율부터 차수별 정산까지 한 번에 끝내요.',
+        dates: ['12/26(토)', '12/27(일)', '12/28(월)'],
+        confirmedDateTime: '12/26(토) 저녁 (18:00)',
+        confirmedPlace: '강남역 10번 출구 근처',
+        isConfirmed: true
+      },
+      members: ['민수', '지영', '현우', '서연'],
+      availability: {
+        '민수': ['12/26(토)|저녁 (18:00)', '12/26(토)|밤 (21:00)', '12/27(일)|저녁 (18:00)'],
+        '지영': ['12/26(토)|저녁 (18:00)', '12/27(일)|오후 (14:00)', '12/27(일)|저녁 (18:00)'],
+        '현우': ['12/26(토)|저녁 (18:00)', '12/26(토)|밤 (21:00)', '12/28(월)|저녁 (18:00)'],
+        '서연': ['12/26(토)|저녁 (18:00)', '12/27(일)|오후 (14:00)']
+      },
+      checklist: [
+        { id: 1, text: '1차 고깃집 예약 확인 (민수)', done: true },
+        { id: 2, text: '연말 마니또 선물 준비 (각자 1만원대)', done: false },
+        { id: 3, text: '모임 후 영수증 사진 단톡방 공유', done: false }
+      ],
+      rounds: [
+        { id: 1, title: '1차 식사 (삼겹살)', amount: 120000, payer: '민수', participants: ['민수', '지영', '현우', '서연'] },
+        { id: 2, title: '2차 카페 (디저트)', amount: 30000, payer: '지영', participants: ['민수', '지영', '서연'] }
+      ],
+      paidTransfers: {}
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return getDefaultState();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function formatWon(num) {
+    return Math.round(num).toLocaleString('ko-KR') + '원';
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.classList.toggle('active', sec.id === 'tab-' + tabId);
+    });
+    renderAll();
+  }
+
+  function setRole(role) {
+    state.role = role;
+    saveState();
+    renderAll();
+  }
+
+  function changeCurrentUser(name) {
+    state.currentUser = name;
+    saveState();
+    renderAll();
+  }
+
+  function resetDemoData() {
+    state = getDefaultState();
+    saveState();
+    renderAll();
+    showToast('예시 데이터로 초기화했습니다.');
+  }
+
+  function createNewMeeting() {
+    const title = document.getElementById('newMeetingTitle').value.trim();
+    const desc = document.getElementById('newMeetingDesc').value.trim();
+    const host = document.getElementById('newHostName').value.trim();
+    const datesRaw = document.getElementById('newCandidateDates').value.trim();
+
+    if (!title || !host || !datesRaw) {
+      showToast('모임명, 방장 닉네임, 후보 날짜를 모두 입력해 주세요.');
+      return;
+    }
+
+    const dates = datesRaw.split(',').map(d => d.trim()).filter(Boolean);
+    const id = 'ogi-' + Math.random().toString(36).slice(2, 8);
+
+    state = {
+      role: 'host',
+      currentUser: host,
+      meeting: {
+        id,
+        title,
+        desc: desc || '옹기종기에서 일정부터 정산까지 함께해요!',
+        dates,
+        confirmedDateTime: '',
+        confirmedPlace: '',
+        isConfirmed: false
+      },
+      members: [host],
+      availability: { [host]: [] },
+      checklist: [{ id: Date.now(), text: '모임 장소 후보 공유하기', done: false }],
+      rounds: [],
+      paidTransfers: {}
+    };
+
+    document.getElementById('newMeetingTitle').value = '';
+    document.getElementById('newMeetingDesc').value = '';
+    document.getElementById('newHostName').value = '';
+    document.getElementById('newCandidateDates').value = '';
+
+    saveState();
+    renderAll();
+    showToast('새 모임이 생성되고 초대 링크가 발급되었습니다!');
+  }
+
+  function copyInviteLink() {
+    const input = document.getElementById('inviteLinkInput');
+    navigator.clipboard.writeText(input.value).then(() => {
+      showToast('초대 링크가 복사되었습니다!');
+    }).catch(() => {
+      input.select();
+      document.execCommand('copy');
+      showToast('초대 링크가 복사되었습니다!');
+    });
+  }
+
+  function addParticipant() {
+    const input = document.getElementById('joinNicknameInput');
+    const name = input.value.trim();
+    if (!name) return;
+    if (state.members.includes(name)) {
+      showToast('이미 참여 중인 닉네임입니다.');
+      return;
+    }
+    state.members.push(name);
+    state.availability[name] = [];
+    state.currentUser = name;
+    input.value = '';
+    saveState();
+    renderAll();
+    showToast(`${name}님이 모임에 참여했습니다.`);
+  }
+
+  function toggleSlot(date, slot) {
+    const key = `${date}|${slot}`;
+    const user = state.currentUser;
+    if (!state.availability[user]) state.availability[user] = [];
+    const idx = state.availability[user].indexOf(key);
+    if (idx > -1) state.availability[user].splice(idx, 1);
+    else state.availability[user].push(key);
+    saveState();
+    renderSchedule();
+    showSlotDetail(date, slot);
+  }
+
+  function showSlotDetail(date, slot) {
+    const key = `${date}|${slot}`;
+    const who = state.members.filter(m => (state.availability[m] || []).includes(key));
+    const box = document.getElementById('slotDetailBox');
+    box.style.display = 'block';
+    box.innerHTML = `<strong>${date} · ${slot}</strong> 가능 인원 (${who.length}명): ${who.length ? who.join(', ') : '없음'}`;
+  }
+
+  function confirmSchedule() {
+    const dt = document.getElementById('confirmedDateTime').value.trim();
+    const place = document.getElementById('confirmedPlace').value.trim();
+    if (!dt) {
+      showToast('확정 일시를 입력해 주세요.');
+      return;
+    }
+    state.meeting.confirmedDateTime = dt;
+    state.meeting.confirmedPlace = place || '장소 미정';
+    state.meeting.isConfirmed = true;
+    saveState();
+    renderAll();
+    showToast('최종 일정이 확정되었습니다!');
+  }
+
+  function copyScheduleSummary() {
+    const m = state.meeting;
+    const text = `[옹기종기 모임 일정 확정]\n모임명: ${m.title}\n일시: ${m.confirmedDateTime || '미정'}\n장소: ${m.confirmedPlace || '미정'}\n참석자: ${state.members.join(', ')}`;
+    navigator.clipboard.writeText(text).then(() => showToast('일정 공유 텍스트를 복사했습니다!'));
+  }
+
+  function addChecklistItem() {
+    const input = document.getElementById('newChecklistInput');
+    const text = input.value.trim();
+    if (!text) return;
+    state.checklist.push({ id: Date.now(), text, done: false });
+    input.value = '';
+    saveState();
+    renderNotice();
+  }
+
+  function toggleChecklist(id) {
+    const item = state.checklist.find(c => c.id === id);
+    if (item) item.done = !item.done;
+    saveState();
+    renderNotice();
+  }
+
+  function deleteChecklist(id) {
+    state.checklist = state.checklist.filter(c => c.id !== id);
+    saveState();
+    renderNotice();
+  }
+
+  function addRound() {
+    const title = document.getElementById('roundTitle').value.trim();
+    const amount = Number(document.getElementById('roundAmount').value);
+    const payer = document.getElementById('roundPayer').value;
+
+    if (!title || !amount || amount <= 0) {
+      showToast('차수 항목명과 금액을 정확히 입력해 주세요.');
+      return;
+    }
+
+    state.rounds.push({
+      id: Date.now(),
+      title,
+      amount,
+      payer,
+      participants: [...state.members]
+    });
+
+    document.getElementById('roundTitle').value = '';
+    document.getElementById('roundAmount').value = '';
+    saveState();
+    renderSettlement();
+    showToast('새 차수가 추가되었습니다.');
+  }
+
+  function deleteRound(id) {
+    state.rounds = state.rounds.filter(r => r.id !== id);
+    saveState();
+    renderSettlement();
+  }
+
+  function toggleRoundParticipant(roundId, member) {
+    const round = state.rounds.find(r => r.id === roundId);
+    if (!round) return;
+    const idx = round.participants.indexOf(member);
+    if (idx > -1) {
+      if (round.participants.length === 1) {
+        showToast('최소 1명의 참석자가 필요합니다.');
+        return;
+      }
+      round.participants.splice(idx, 1);
+    } else {
+      round.participants.push(member);
+    }
+    saveState();
+    renderSettlement();
+  }
+
+  function calculateSettlement() {
+    const paid = {};
+    const owed = {};
+    const balance = {};
+    state.members.forEach(m => { paid[m] = 0; owed[m] = 0; balance[m] = 0; });
+
+    state.rounds.forEach(r => {
+      const count = r.participants.length || 1;
+      const share = r.amount / count;
+      if (paid[r.payer] !== undefined) paid[r.payer] += r.amount;
+      r.participants.forEach(p => {
+        if (owed[p] !== undefined) owed[p] += share;
+      });
+    });
+
+    state.members.forEach(m => {
+      balance[m] = Math.round(paid[m] - owed[m]);
+    });
+
+    const debtors = [];
+    const creditors = [];
+    state.members.forEach(m => {
+      if (balance[m] < -10) debtors.push({ name: m, amount: -balance[m] });
+      else if (balance[m] > 10) creditors.push({ name: m, amount: balance[m] });
+    });
+
+    debtors.sort((a, b) => b.amount - a.amount);
+    creditors.sort((a, b) => b.amount - a.amount);
+
+    const transfers = [];
+    let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const amt = Math.min(debtors[i].amount, creditors[j].amount);
+      if (amt > 0) {
+        transfers.push({
+          key: `${debtors[i].name}->${creditors[j].name}:${Math.round(amt)}`,
+          from: debtors[i].name,
+          to: creditors[j].name,
+          amount: Math.round(amt)
+        });
+      }
+      debtors[i].amount -= amt;
+      creditors[j].amount -= amt;
+      if (debtors[i].amount <= 10) i++;
+      if (creditors[j].amount <= 10) j++;
+    }
+
+    return { paid, owed, balance, transfers };
+  }
+
+  function toggleTransferPaid(key) {
+    state.paidTransfers[key] = !state.paidTransfers[key];
+    saveState();
+    renderSettlement();
+  }
+
+  function copySettlementSummary() {
+    const { owed, transfers } = calculateSettlement();
+    const total = state.rounds.reduce((s, r) => s + r.amount, 0);
+    let text = `[옹기종기 정산 결과]\n모임명: ${state.meeting.title}\n총 지출: ${formatWon(total)}\n\n`;
+    text += `[개인별 부담액]\n`;
+    state.members.forEach(m => {
+      text += `- ${m}: ${formatWon(owed[m])}\n`;
+    });
+    text += `\n[최소 송금 안내]\n`;
+    if (transfers.length === 0) text += `- 주고받을 금액이 없습니다.\n`;
+    else {
+      transfers.forEach(t => {
+        const done = state.paidTransfers[t.key] ? ' (완료)' : '';
+        text += `- ${t.from} → ${t.to}: ${formatWon(t.amount)}${done}\n`;
+      });
+    }
+    navigator.clipboard.writeText(text).then(() => showToast('정산 결과 요약 텍스트를 복사했습니다!'));
+  }
+
+  function renderHeader() {
+    document.getElementById('roleHostBtn').classList.toggle('active', state.role === 'host');
+    document.getElementById('roleGuestBtn').classList.toggle('active', state.role === 'guest');
+    const sel = document.getElementById('currentUserSelect');
+    sel.innerHTML = state.members.map(m => `<option value="${m}" ${m === state.currentUser ? 'selected' : ''}>${m}님으로 보기</option>`).join('');
+  }
+
+  function renderHome() {
+    document.getElementById('heroMeetingTitle').textContent = state.meeting.title;
+    document.getElementById('heroMeetingDesc').textContent = state.meeting.desc;
+    document.getElementById('inviteLinkInput').value = `https://ongijongi.app/m/${state.meeting.id}`;
+    document.getElementById('memberCountBadge').textContent = `${state.members.length}명`;
+    document.getElementById('homeMemberList').innerHTML = state.members.map((m, idx) =>
+      `<span class="chip ${idx === 0 ? 'selected' : ''}">${idx === 0 ? '👑 ' : ''}${m}</span>`
+    ).join('');
+  }
+
+  function renderSchedule() {
+    document.getElementById('activeUserLabel').textContent = state.currentUser;
+    document.getElementById('scheduleStatusBadge').textContent = state.meeting.isConfirmed ? '일정 확정됨' : '조율 중';
+
+    const dates = state.meeting.dates;
+    let html = '<thead><tr><th>시간 / 날짜</th>';
+    dates.forEach(d => html += `<th>${d}</th>`);
+    html += '</tr></thead><tbody>';
+
+    TIME_SLOTS.forEach(slot => {
+      html += `<tr><th>${slot}</th>`;
+      dates.forEach(date => {
+        const key = `${date}|${slot}`;
+        const count = state.members.filter(m => (state.availability[m] || []).includes(key)).length;
+        const isMine = (state.availability[state.currentUser] || []).includes(key);
+        const level = Math.min(count, 4);
+        html += `<td class="slot-cell slot-count-${level} ${isMine ? 'slot-selected' : ''}" onclick="toggleSlot('${date}', '${slot}')">${count}명</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    document.getElementById('scheduleTable').innerHTML = html;
+
+    document.getElementById('confirmedDateTime').value = state.meeting.confirmedDateTime;
+    document.getElementById('confirmedPlace').value = state.meeting.confirmedPlace;
+
+    const isHost = state.role === 'host';
+    document.getElementById('hostConfirmPanel').style.display = isHost ? 'block' : 'none';
+    document.getElementById('guestConfirmedPanel').style.display = !isHost ? 'block' : 'none';
+    document.getElementById('guestConfirmedText').textContent = state.meeting.isConfirmed
+      ? `${state.meeting.confirmedDateTime} / ${state.meeting.confirmedPlace}`
+      : '아직 방장이 최종 일정을 확정하지 않았습니다.';
+  }
+
+  function renderNotice() {
+    const m = state.meeting;
+    document.getElementById('noticeSummaryBox').innerHTML = `
+      <div class="summary-row"><span><strong>모임명</strong></span><span>${m.title}</span></div>
+      <div class="summary-row"><span><strong>확정 일시</strong></span><span>${m.isConfirmed ? m.confirmedDateTime : '조율 중'}</span></div>
+      <div class="summary-row"><span><strong>장소</strong></span><span>${m.isConfirmed ? m.confirmedPlace : '미정'}</span></div>
+      <div class="summary-row"><span><strong>참여 멤버</strong></span><span>${state.members.join(', ')}</span></div>
+    `;
+
+    const c = document.getElementById('checklistContainer');
+    if (state.checklist.length === 0) {
+      c.innerHTML = '<p class="muted-small">등록된 공지나 준비물이 없습니다.</p>';
+      return;
+    }
+    c.innerHTML = state.checklist.map(item => `
+      <div class="list-item ${item.done ? 'done' : ''}">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; flex:1;">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist(${item.id})" />
+          <span class="item-text">${item.text}</span>
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="deleteChecklist(${item.id})">삭제</button>
+      </div>
+    `).join('');
+  }
+
+  function renderSettlement() {
+    const payerSel = document.getElementById('roundPayer');
+    payerSel.innerHTML = state.members.map(m => `<option value="${m}">${m}</option>`).join('');
+    document.getElementById('addRoundBox').style.display = state.role === 'host' ? 'block' : 'none';
+
+    const rc = document.getElementById('roundsContainer');
+    if (state.rounds.length === 0) {
+      rc.innerHTML = '<p class="muted-small">아직 등록된 차수별 지출이 없습니다.</p>';
+    } else {
+      rc.innerHTML = state.rounds.map(r => {
+        const perPerson = r.amount / (r.participants.length || 1);
+        return `
+          <div class="round-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <strong style="font-size:15px;">${r.title}</strong>
+                <div class="muted-small">결제자: <strong>${r.payer}</strong> · 총액: <strong>${formatWon(r.amount)}</strong> · 1인당 <strong>${formatWon(perPerson)}</strong></div>
+              </div>
+              ${state.role === 'host' ? `<button class="btn btn-danger btn-sm" onclick="deleteRound(${r.id})">삭제</button>` : ''}
+            </div>
+            <div class="member-chips">
+              ${state.members.map(m => {
+                const active = r.participants.includes(m);
+                return `<span class="chip ${active ? 'selected' : ''}" onclick="${state.role === 'host' ? `toggleRoundParticipant(${r.id}, '${m}')` : ''}">${active ? '✓ ' : ''}${m}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const { paid, owed, transfers } = calculateSettlement();
+    document.getElementById('personSummaryContainer').innerHTML = state.members.map(m => `
+      <div class="summary-row">
+        <span><strong>${m}</strong> <span class="muted-small">(결제 ${formatWon(paid[m])})</span></span>
+        <span><strong>${formatWon(owed[m])}</strong></span>
+      </div>
+    `).join('');
+
+    const tc = document.getElementById('transfersContainer');
+    if (transfers.length === 0) {
+      tc.innerHTML = '<p class="muted-small">현재 주고받을 정산 금액이 없습니다.</p>';
+    } else {
+      tc.innerHTML = transfers.map(t => {
+        const done = !!state.paidTransfers[t.key];
+        return `
+          <div class="list-item ${done ? 'done' : ''}">
+            <div class="item-text" style="font-size:14px;">
+              <strong>${t.from}</strong> → <strong>${t.to}</strong> : <strong>${formatWon(t.amount)}</strong>
+            </div>
+            <button class="btn btn-sm ${done ? 'btn-soft' : 'btn-outline'}" onclick="toggleTransferPaid('${t.key}')">
+              ${done ? '송금 완료 ✓' : '완료 체크'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderHome();
+    renderSchedule();
+    renderNotice();
+    renderSettlement();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
